@@ -244,3 +244,26 @@
   color: white;
   cursor: pointer;
 }
+
+.insert-btn {
+  /* background-color: #7c3aed;
+  color: white; */
+}
+
+.insert-form {
+  margin-top: 15px;
+  padding: 15px;
+  background-color: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 10px;
+
+}
+
+.insert-form input,
+.insert-form textarea {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 12px;
+  border: 1px solid #cccccc;
+  border-radius: 6px;
+}

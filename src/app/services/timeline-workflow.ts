@@ -61,5 +61,89 @@ export class TimelineWorkflow {
     }
     return JSON.parse(saveWorkflow)
   }
+
+  insertStep(timelineSteps: TimelineStep[],targetStepId: number,newStep: TimelineStep,position: 'before' | 'after'): TimelineStep[] {
+
+    const targetIndex =timelineSteps.findIndex(step => step.id === targetStepId);
+    if (targetIndex === -1) {
+      return timelineSteps;
+    }
+
+    const insertIndex =position === 'before'? targetIndex: targetIndex + 1;
+    timelineSteps.splice(insertIndex,0,newStep);
+
+    this.updateStatusAfterInsert(timelineSteps,insertIndex);
+    return timelineSteps;
+  }
+
+  private updateStatusAfterInsert(timelineSteps: TimelineStep[],insertedIndex: number): void {
+
+    const insertedBeforeFirstStep =insertedIndex === 0;
+    const previousStep =timelineSteps[insertedIndex - 1];
+    const insertedInsideCompletedFlow =
+      previousStep &&
+      previousStep.status === 'Completed';
+
+    if (insertedBeforeFirstStep ||insertedInsideCompletedFlow) {
+      timelineSteps.forEach(
+        (step, index) => {
+          if (index < insertedIndex) {
+            step.status = 'Completed';
+          } else if (index === insertedIndex) {
+            step.status = 'Current';
+          } else {
+            step.status = 'Upcoming';
+          }
+          step.errorMessage = '';
+        }
+      );
+      return;
+    }
+
+    timelineSteps[insertedIndex].status =
+      'Upcoming';
+  }
+
+  deleteStep(timelineSteps: TimelineStep[],stepId: number): TimelineStep[] {
+
+    const deletedIndex =timelineSteps.findIndex(step => step.id === stepId);
+    if (deletedIndex === -1) {
+      return timelineSteps;
+    }
+
+    const deletedStep =timelineSteps[deletedIndex];
+    timelineSteps.splice(deletedIndex,1);
+
+    if (timelineSteps.length === 0) {
+      return timelineSteps;
+    }
+
+    if (deletedStep.status === 'Current') {
+      const nextStep =timelineSteps[deletedIndex];
+      if (nextStep) {
+        nextStep.status = 'Current';
+      } else {
+        timelineSteps[timelineSteps.length - 1].status ='Current';
+      }
+    }
+
+    this.ensureOneCurrentStep(timelineSteps);
+    return timelineSteps;
+  }
+
+  private ensureOneCurrentStep(timelineSteps: TimelineStep[]): void {
+    const hasCurrent =
+    timelineSteps.some(step => step.status === 'Current');
+    if (hasCurrent) {
+      return;
+    }
+    const firstUpcomingStep =timelineSteps.find(step => step.status === 'Upcoming');
+    if (firstUpcomingStep) {
+      firstUpcomingStep.status = 'Current';
+      return;
+    }
+
+    timelineSteps[timelineSteps.length - 1].status ='Current';
+  }
  
 }

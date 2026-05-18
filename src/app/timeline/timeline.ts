@@ -22,6 +22,10 @@ export class Timeline {
   title = '';
   description = ''
   statusupdate='';
+  insertTitle = '';
+  insertDescription = '';
+  insertTargetStepId: number | null = null;
+  insertPosition: 'before' | 'after' = 'after';
  
   addStep(): void {
     if (this.title.trim() === '' || this.description.trim() === '') {
@@ -42,11 +46,10 @@ export class Timeline {
   }
  
   deleteStep(id: number): void {
-    this.timelineSteps =
-      this.timelineSteps.filter(
-        step => step.id !== id
-      );
+
+    this.timelineSteps =this.workflowService.deleteStep(this.timelineSteps,id);
     this.stepDeleted.emit(id);
+
   }
 
   selectStep(step:TimelineStep):void {
@@ -93,8 +96,56 @@ export class Timeline {
   goToPreviousStep(step:TimelineStep){
     this.timelineSteps=this.workflowService.goToPreviousStep(this.timelineSteps,step);
   }
+
   resetWorkFlow(){
     this.timelineSteps=this.workflowService.resetWorkFlow(this.timelineSteps);
   }
+
+  openInsertForm(stepId: number,position: 'before' | 'after'): void {
+    this.insertTargetStepId = stepId;
+    this.insertPosition = position;
+    this.insertTitle = '';
+    this.insertDescription = '';
+  }
+
+  insertStep(): void {
+
+    if (
+      this.insertTargetStepId === null ||
+      this.insertTitle.trim() === '' ||
+      this.insertDescription.trim() === ''
+    ) {
+      return;
+    }
+
+    const newStep: TimelineStep = {
+      id: Date.now(),
+      title: this.insertTitle,
+      description: this.insertDescription,
+      status: 'Upcoming',
+      isEditing: false,
+      isExpanded: false,
+      errorMessage: ''
+    };
+
+    this.timelineSteps =
+      this.workflowService.insertStep(
+        this.timelineSteps,
+        this.insertTargetStepId,
+        newStep,
+        this.insertPosition
+      );
+
+    this.cancelInsert();
+  }
+
+  cancelInsert(): void {
+    this.insertTargetStepId = null;
+    this.insertTitle = '';
+    this.insertDescription = '';
+    this.insertPosition = 'after';
+  }
+
+
 }
  
