@@ -1,0 +1,59 @@
+<div class="page">
+  <div class="form-section">
+    <h2>Add Step</h2>
+    <input type="text" placeholder="Enter title" [(ngModel)]="title">
+    <textarea rows="4" placeholder="Enter description" [(ngModel)]="description"></textarea>
+    <button (click)="addStep()">Add Step</button>
+  </div>
+  <div class="workflow-control" >
+    <button class="reset-btn" (click)="resetWorkFlow()">Reset WorkFlow</button>
+  </div>
+  <div class="timeline-section" [ngClass]="layout">
+    <div class="timeline-item" *ngFor="let step of timelineSteps">
+      <div class="timeline-left">
+        <div class="timeline-circle" [ngClass]="getStatusClass(step.status)"></div>
+        <div class="timeline-line" [ngClass]="{'line-completed':step.status==='Completed'}"></div>
+      </div>
+      <div class="timeline-content" (click)="selectStep(step)">
+        <div class="timeline-header">
+          <div>
+            <h3>{{ step.title }}</h3>
+            <span class="timeline-status" [ngClass]="getStatusClass(step.status)">{{ step.status }}
+            </span>
+          </div>
+          <div class="actions">
+            <button class="expand-btn" (click)="toggleExpand(step)">{{ step.isExpanded ? '-' : '+' }}
+            </button>
+ 
+            <button *ngIf="!step.isEditing" class="edit-btn" (click)="toggleEdit(step)">
+              Edit
+            </button>
+ 
+            <button class="delete-btn" (click)="deleteStep(step.id)">Delete</button>
+          </div>
+        </div>
+ 
+        <div class="expanded-content" *ngIf="step.isExpanded">
+              <div *ngIf="step.isEditing">
+              <input type="text" [(ngModel)]="step.tempTitle">
+              <textarea rows="4" [(ngModel)]="step.tempDescription"></textarea>
+              <div class="actions">
+                <button (click)="saveStep(step)">OK</button>
+                <button  (click)="cancelEdit(step)">Cancel</button>
+              </div>
+            </div>
+          <div *ngIf="!step.isEditing">
+            <p>
+              {{ step.description }}
+            </p>
+            <button *ngIf="step.status==='Current'" class="submit-btn" (click)="completeStep(step)">Submit Step</button>
+            <button *ngIf="step.status==='Current'" class="previous-btn" (click)="goToPreviousStep(step)">Previous</button>
+            <p class="error-message" *ngIf="step.errorMessage">{{step.errorMessage}}</p>
+          </div>
+ 
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
