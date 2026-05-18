@@ -32,15 +32,24 @@ export class Timeline {
       return;
     }
 
+    const allStepsCompleted =
+      this.timelineSteps.length > 0 &&
+      this.timelineSteps.every(step => step.status === 'Completed');
+
     const newStep: TimelineStep = {
       id: Date.now(),
       title: this.title,
       description: this.description,
-      status: this.timelineSteps.length === 0 ? 'Current' : 'Upcoming',
+      status:
+        this.timelineSteps.length === 0 || allStepsCompleted
+          ? 'Current'
+          : 'Upcoming',
       isEditing: false,
       isExpanded: false
-    }; 
+    };
+
     this.timelineSteps.push(newStep);
+
     this.title = '';
     this.description = '';
   }

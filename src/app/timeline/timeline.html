@@ -34,7 +34,7 @@
 
     <div
       class="timeline-item"
-      *ngFor="let step of timelineSteps"
+      *ngFor="let step of timelineSteps; let last = last"
     >
 
       <div class="timeline-left">
@@ -93,10 +93,11 @@
             </button>
 
             <button
+              *ngIf="!last"
               class="insert-btn"
               (click)="openInsertForm(step.id, 'after')"
             >
-              Insert Step
+              Insert
             </button>
 
             <button
