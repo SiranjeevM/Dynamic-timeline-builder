@@ -1,6 +1,9 @@
 <div class="page">
+
   <div class="form-section">
+
     <h2>Add Step</h2>
+
     <input
       type="text"
       placeholder="Enter title"
@@ -19,7 +22,7 @@
 
   </div>
 
-  <div class="timeline-section" [ngClass]="layout">
+  <div class="timeline-wrapper">
 
     <div class="workflow-control">
 
@@ -30,164 +33,149 @@
         Reset WorkFlow
       </button>
 
+      <button
+        class="layout-btn"
+        (click)="toggleLayout()"
+      >
+        {{ layout === 'vertical' ? 'Horizontal' : 'Vertical' }}
+      </button>
+
     </div>
 
     <div
-      class="timeline-item"
-      *ngFor="let step of timelineSteps; let last = last"
+      class="timeline-section"
+      [ngClass]="layout"
     >
 
-      <div class="timeline-left">
-
-        <div
-          class="timeline-circle"
-          [ngClass]="getStatusClass(step.status)"
-        ></div>
-
-        <div
-          class="timeline-line"
-          [ngClass]="{
-            'line-completed': step.status === 'Completed'
-          }"
-        ></div>
-
-      </div>
-
       <div
-        class="timeline-content"
-        (click)="selectStep(step)"
+        class="timeline-item"
+        *ngFor="let step of timelineSteps; let last = last"
       >
 
-        <div class="timeline-header">
+        <div class="timeline-left">
 
-          <div>
+          <div
+            class="timeline-circle"
+            [ngClass]="getStatusClass(step.status)"
+          ></div>
 
-            <h3>
-              {{ step.title }}
-            </h3>
-
-            <span
-              class="timeline-status"
-              [ngClass]="getStatusClass(step.status)"
-            >
-              {{ step.status }}
-            </span>
-
-          </div>
-
-          <div class="actions">
-
-            <button
-              class="expand-btn"
-              (click)="toggleExpand(step)"
-            >
-              {{ step.isExpanded ? '-' : '+' }}
-            </button>
-
-            <button
-              *ngIf="!step.isEditing"
-              class="edit-btn"
-              (click)="toggleEdit(step)"
-            >
-              Edit
-            </button>
-
-            <button
-              *ngIf="!last"
-              class="insert-btn"
-              (click)="openInsertForm(step.id, 'after')"
-            >
-              Insert
-            </button>
-
-            <button
-              class="delete-btn"
-              (click)="deleteStep(step.id)"
-            >
-              Delete
-            </button>
-
-          </div>
+          <div
+            class="timeline-line"
+            [ngClass]="{
+              'line-completed': step.status === 'Completed'
+            }"
+          ></div>
 
         </div>
 
         <div
-          class="insert-form"
-          *ngIf="insertTargetStepId === step.id"
+          class="timeline-content"
+          (click)="selectStep(step)"
         >
 
-          <h4>
-            Insert Step
-          </h4>
+          <div class="timeline-header">
 
-          <select [(ngModel)]="insertPosition">
+            <div>
 
-            <option value="before">
-              Before selected step
-            </option>
+              <h3>
+                {{ step.title }}
+              </h3>
 
-            <option value="after">
-              After selected step
-            </option>
+              <span
+                class="timeline-status"
+                [ngClass]="getStatusClass(step.status)"
+              >
+                {{ step.status }}
+              </span>
 
-          </select>
-
-          <input
-            type="text"
-            placeholder="Enter step title"
-            [(ngModel)]="insertTitle"
-          >
-
-          <textarea
-            rows="3"
-            placeholder="Enter step description"
-            [(ngModel)]="insertDescription"
-          ></textarea>
-
-          <div class="insert-actions">
-
-            <button
-              class="save-insert-btn"
-              (click)="insertStep()"
-            >
-              Insert Step
-            </button>
-
-            <button
-              class="cancel-insert-btn"
-              (click)="cancelInsert()"
-            >
-              Cancel
-            </button>
-
-          </div>
-
-        </div>
-
-        <div
-          class="expanded-content"
-          *ngIf="step.isExpanded"
-        >
-
-          <div *ngIf="step.isEditing">
-
-            <input
-              type="text"
-              [(ngModel)]="step.tempTitle"
-            >
-
-            <textarea
-              rows="4"
-              [(ngModel)]="step.tempDescription"
-            ></textarea>
+            </div>
 
             <div class="actions">
 
-              <button (click)="saveStep(step)">
-                OK
+              <button
+                class="expand-btn"
+                (click)="$event.stopPropagation(); toggleExpand(step)"
+              >
+                {{ step.isExpanded ? '-' : '+' }}
               </button>
 
-              <button (click)="cancelEdit(step)">
+              <button
+                *ngIf="!step.isEditing"
+                class="edit-btn"
+                (click)="$event.stopPropagation(); toggleEdit(step)"
+              >
+                Edit
+              </button>
+
+              <button
+                *ngIf="!last"
+                class="insert-btn"
+                (click)="$event.stopPropagation(); openInsertForm(step.id, 'after')"
+              >
+                Insert
+              </button>
+
+              <button
+                class="delete-btn"
+                (click)="$event.stopPropagation(); deleteStep(step.id)"
+              >
+                Delete
+              </button>
+
+            </div>
+
+          </div>
+
+          <div
+            class="insert-form"
+            *ngIf="insertTargetStepId === step.id"
+            (click)="$event.stopPropagation()"
+          >
+
+            <h4>
+              Insert Step
+            </h4>
+
+            <select
+              [(ngModel)]="insertPosition"
+              class="type-insert-btn"
+            >
+
+              <option value="before">
+                Before selected step
+              </option>
+
+              <option value="after">
+                After selected step
+              </option>
+
+            </select>
+
+            <input
+              type="text"
+              placeholder="Enter step title"
+              [(ngModel)]="insertTitle"
+            >
+
+            <textarea
+              rows="3"
+              placeholder="Enter step description"
+              [(ngModel)]="insertDescription"
+            ></textarea>
+
+            <div class="insert-actions">
+
+              <button
+                class="save-insert-btn"
+                (click)="insertStep()"
+              >
+                Insert Step
+              </button>
+
+              <button
+                class="cancel-insert-btn"
+                (click)="cancelInsert()"
+              >
                 Cancel
               </button>
 
@@ -195,34 +183,71 @@
 
           </div>
 
-          <div *ngIf="!step.isEditing">
+          <div
+            class="expanded-content"
+            *ngIf="step.isExpanded"
+          >
 
-            <p>
-              {{ step.description }}
-            </p>
+            <div *ngIf="step.isEditing">
 
-            <button
-              *ngIf="step.status === 'Current'"
-              class="submit-btn"
-              (click)="completeStep(step)"
-            >
-              Submit Step
-            </button>
+              <input
+                type="text"
+                [(ngModel)]="step.tempTitle"
+              >
 
-            <button
-              *ngIf="step.status === 'Current'"
-              class="previous-btn"
-              (click)="goToPreviousStep(step)"
-            >
-              Previous
-            </button>
+              <textarea
+                rows="4"
+                [(ngModel)]="step.tempDescription"
+              ></textarea>
 
-            <p
-              class="error-message"
-              *ngIf="step.errorMessage"
-            >
-              {{ step.errorMessage }}
-            </p>
+              <div class="actions">
+
+                <button
+                  (click)="$event.stopPropagation(); saveStep(step)"
+                >
+                  OK
+                </button>
+
+                <button
+                  (click)="$event.stopPropagation(); cancelEdit(step)"
+                >
+                  Cancel
+                </button>
+
+              </div>
+
+            </div>
+
+            <div *ngIf="!step.isEditing">
+
+              <p>
+                {{ step.description }}
+              </p>
+
+              <button
+                *ngIf="step.status === 'Current'"
+                class="submit-btn"
+                (click)="$event.stopPropagation(); completeStep(step)"
+              >
+                Submit Step
+              </button>
+
+              <button
+                *ngIf="step.status === 'Current'"
+                class="previous-btn"
+                (click)="$event.stopPropagation(); goToPreviousStep(step)"
+              >
+                Previous
+              </button>
+
+              <p
+                class="error-message"
+                *ngIf="step.errorMessage"
+              >
+                {{ step.errorMessage }}
+              </p>
+
+            </div>
 
           </div>
 

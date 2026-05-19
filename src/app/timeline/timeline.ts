@@ -155,6 +155,8 @@ export class Timeline {
     this.insertPosition = 'after';
   }
 
-
+  toggleLayout():void{
+    this.layout=this.layout==='vertical'?'horizontal':'vertical';
+  }
 }
  
